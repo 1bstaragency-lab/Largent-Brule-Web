@@ -527,24 +527,16 @@ export default function LeatherPantsPage() {
             <h2 className="text-sm md:text-base font-semibold uppercase tracking-wider mb-4">SIZE GUIDE</h2>
 
             <div className="grid grid-cols-2 gap-3 mb-4">
-              {[
-                { size: "XS", width: 18, length: 27 },
-                { size: "S", width: 19, length: 28 },
-                { size: "M", width: 20, length: 29 },
-                { size: "L", width: 21, length: 30 },
-                { size: "XL", width: 22, length: 31 },
-                { size: "XXL", width: 23, length: 32 },
-              ].map((s) => (
-                <div key={s.size} className="border border-neutral-200 p-2 rounded text-center text-xs">
-                  <p className="font-semibold">{s.size}</p>
-                  <p className="text-[9px] text-neutral-600 mt-1">W: {s.width}"</p>
-                  <p className="text-[9px] text-neutral-600">L: {s.length}"</p>
+              {SIZES.map((s) => (
+                <div key={s.value} className="border border-neutral-200 p-2 rounded text-center text-xs">
+                  <p className="font-semibold">Size {s.value}</p>
+                  <p className="text-[9px] text-neutral-600 mt-1">Waist: {s.label}</p>
                 </div>
               ))}
             </div>
 
             <p className="text-[10px] text-neutral-600 text-center mb-4">
-              All measurements are approximate and taken from the center of the garment.
+              Waist measurements are approximate. Relaxed carpenter fit.
             </p>
 
             <button

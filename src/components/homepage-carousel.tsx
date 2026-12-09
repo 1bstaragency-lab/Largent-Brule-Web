@@ -12,11 +12,19 @@ import Image from "next/image";
 const CYCLE_MS = 3500;
 const TRANSITION_MS = 700;
 
-export function HomepageCarousel() {
-  const [urls, setUrls] = useState<string[] | null>(null);
+type Props = {
+  /** Static image list. When provided, the admin-configured list is not fetched. */
+  images?: string[];
+  /** "cover" for full-bleed photos, "contain" for bg-removed product PNGs. */
+  variant?: "cover" | "contain";
+};
+
+export function HomepageCarousel({ images, variant = "contain" }: Props = {}) {
+  const [urls, setUrls] = useState<string[] | null>(images ?? null);
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
+    if (images) return;
     let cancelled = false;
     fetch("/api/public/homepage-carousel")
       .then((r) => r.json())
@@ -30,7 +38,7 @@ export function HomepageCarousel() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [images]);
 
   // Tick to next image.
   useEffect(() => {
@@ -45,7 +53,13 @@ export function HomepageCarousel() {
   if (!urls || urls.length === 0) return null;
 
   return (
-    <div className="relative w-full h-[42vh] sm:max-w-md sm:h-auto sm:aspect-[4/5] mb-4 sm:mb-8 overflow-hidden max-sm:shrink-0">
+    <div
+      className={
+        variant === "cover"
+          ? "relative h-[29vh] sm:h-[35vh] aspect-[9/16] max-w-full mb-6 sm:mb-8 overflow-hidden shrink-0"
+          : "relative w-full h-[42vh] sm:max-w-md sm:h-auto sm:aspect-[4/5] mb-4 sm:mb-8 overflow-hidden max-sm:shrink-0"
+      }
+    >
       {urls.map((url, i) => {
         // Position relative to active index.
         // 0 = active (centered, full opacity)
@@ -89,9 +103,9 @@ export function HomepageCarousel() {
               alt=""
               fill
               priority={i === 0}
-              sizes="(max-width: 768px) 100vw, 448px"
-              className="object-contain object-bottom"
-              unoptimized
+              sizes={variant === "cover" ? "(max-width: 640px) 38vw, 200px" : "(max-width: 768px) 100vw, 448px"}
+              className={variant === "cover" ? "object-cover object-center" : "object-contain object-bottom"}
+              unoptimized={variant !== "cover"}
             />
           </div>
         );

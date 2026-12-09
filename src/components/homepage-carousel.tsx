@@ -17,9 +17,11 @@ type Props = {
   images?: string[];
   /** "cover" for full-bleed photos, "contain" for bg-removed product PNGs. */
   variant?: "cover" | "contain";
+  /** Overrides the frame sizing/spacing classes for the "cover" variant. */
+  frameClassName?: string;
 };
 
-export function HomepageCarousel({ images, variant = "contain" }: Props = {}) {
+export function HomepageCarousel({ images, variant = "contain", frameClassName }: Props = {}) {
   const [urls, setUrls] = useState<string[] | null>(images ?? null);
   const [index, setIndex] = useState(0);
 
@@ -55,7 +57,9 @@ export function HomepageCarousel({ images, variant = "contain" }: Props = {}) {
   return (
     <div
       className={
-        variant === "cover"
+        variant === "cover" && frameClassName
+          ? `relative overflow-hidden shrink-0 bg-[#e9e5dd] ${frameClassName}`
+          : variant === "cover"
           ? // Sized by width at the photos' native 1200x2133 (9:16) ratio so
             // nothing is cropped or distorted. Width is the smallest of: a share
             // of the screen width, what fits in ~44% of the *small* viewport

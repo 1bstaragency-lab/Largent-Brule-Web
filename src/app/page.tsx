@@ -26,6 +26,10 @@ const GATE_CAROUSEL_IMAGES = [
   "/carousel/look-2.jpg",
   "/carousel/look-3.jpg",
   "/carousel/look-4.jpg",
+  "/carousel/look-5.jpg",
+  "/carousel/look-6.jpg",
+  "/carousel/look-7.jpg",
+  "/carousel/look-8.jpg",
 ];
 
 // Real-people / lifestyle shots for the quick-cut montage beside the

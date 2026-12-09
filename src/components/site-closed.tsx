@@ -21,7 +21,7 @@ function ClosedView() {
       <div className="flex flex-col items-center justify-center min-h-[70vh] text-center space-y-10">
         <div className="space-y-4">
           <p className="text-[9px] text-neutral-500 uppercase tracking-[0.6em] font-light">
-            Collections Automne-Hiver pour Hommes + Femmes
+            Collections Automne-Hiver<br />(pour Hommes + Femme)
           </p>
           <h1 className="text-[14px] uppercase font-bold tracking-[0.4em]">Coming Soon</h1>
           <p className="opacity-50 text-[11px] tracking-[0.2em] uppercase max-w-md leading-relaxed mx-auto">

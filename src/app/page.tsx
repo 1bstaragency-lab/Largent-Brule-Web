@@ -3,11 +3,12 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
 import { ChevronDown } from "lucide-react";
-import { HomepageCarousel } from "@/components/homepage-carousel";
 import { HomepageLive } from "@/components/homepage-live";
 import { useCountdown } from "@/lib/countdown";
+import { SITE_CLOSED } from "@/lib/site-status";
+import { VipSignupForm } from "@/components/vip-signup-form";
+import { grantAccess, hasAccess } from "@/lib/site-access";
 
 // TEMP (local design work only): skips the countdown/VIP gate entirely
 // and renders the real post-launch homepage instead. MUST be false
@@ -23,10 +24,6 @@ const NAV_LINKS = [
   { label: "FAQ", href: "/faq" },
   { label: "Sign In", href: "/auth" },
 ];
-
-function formatPhone(raw: string): string {
-  return raw.replace(/\D/g, "");
-}
 
 export default function Home() {
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -46,51 +43,14 @@ export default function Home() {
       setLogoTaps(0);
     }
   };
-  const [countryCode, setCountryCode] = useState("+1");
-  const [showCountryDropdown, setShowCountryDropdown] = useState(false);
-  const [phone, setPhone] = useState("");
-  const [phoneError, setPhoneError] = useState("");
   const [carouselVideoUrl, setCarouselVideoUrl] = useState<string | null>(null);
-
-  const countries = [
-    { code: "+1", flag: "🇺🇸", name: "USA/Canada" },
-    { code: "+33", flag: "🇫🇷", name: "France" },
-    { code: "+44", flag: "🇬🇧", name: "UK" },
-    { code: "+49", flag: "🇩🇪", name: "Germany" },
-    { code: "+39", flag: "🇮🇹", name: "Italy" },
-    { code: "+34", flag: "🇪🇸", name: "Spain" },
-    { code: "+31", flag: "🇳🇱", name: "Netherlands" },
-    { code: "+41", flag: "🇨🇭", name: "Switzerland" },
-    { code: "+43", flag: "🇦🇹", name: "Austria" },
-    { code: "+32", flag: "🇧🇪", name: "Belgium" },
-    { code: "+46", flag: "🇸🇪", name: "Sweden" },
-    { code: "+47", flag: "🇳🇴", name: "Norway" },
-    { code: "+45", flag: "🇩🇰", name: "Denmark" },
-    { code: "+358", flag: "🇫🇮", name: "Finland" },
-    { code: "+48", flag: "🇵🇱", name: "Poland" },
-    { code: "+61", flag: "🇦🇺", name: "Australia" },
-    { code: "+81", flag: "🇯🇵", name: "Japan" },
-    { code: "+86", flag: "🇨🇳", name: "China" },
-    { code: "+91", flag: "🇮🇳", name: "India" },
-    { code: "+55", flag: "🇧🇷", name: "Brazil" },
-  ];
-  // Two-step flow:
-  //   phone   → entering phone     phoneLoading → posting phone
-  //   email   → entering email     emailLoading → posting email
-  //   success → final "on the list" message after either email submit or skip
-  const [step, setStep] = useState<
-    "phone" | "phoneLoading" | "email" | "emailLoading" | "success"
-  >("phone");
-  const [submittedDigits, setSubmittedDigits] = useState("");
-  const [email, setEmail] = useState("");
-  const [emailError, setEmailError] = useState("");
 
   const { timeLeft, isComplete } = useCountdown();
 
   // Once someone has entered the password, keep them past the gate on
   // future visits/reloads without re-prompting.
   useEffect(() => {
-    if (localStorage.getItem("lb_access") === "true") setAccessGranted(true);
+    if (hasAccess()) setAccessGranted(true);
   }, []);
 
   // Close dropdown on outside click
@@ -120,7 +80,7 @@ export default function Home() {
   const handleEnter = (e: React.FormEvent) => {
     e.preventDefault();
     if (password.trim().toUpperCase() === SITE_PASSWORD) {
-      localStorage.setItem("lb_access", "true");
+      grantAccess();
       setAccessGranted(true);
     } else {
       setPasswordError(true);
@@ -128,87 +88,10 @@ export default function Home() {
     }
   };
 
-  // Whenever a phone number is captured (from signup form), link it to the
-  // browser's cart session so abandoned-cart recovery can text this person.
-  const capturePhone = async (digits: string) => {
-    try {
-      await fetch("/api/cart/capture-phone", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: digits }),
-      });
-    } catch {
-      // Non-blocking — VIP signup still succeeds.
-    }
-  };
-
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPhone(formatPhone(e.target.value));
-    if (phoneError) setPhoneError("");
-  };
-
-  const handleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const digits = phone.replace(/\D/g, "");
-    if (digits.length < 7) {
-      setPhoneError("Enter a valid phone number (at least 7 digits).");
-      return;
-    }
-    const fullPhoneNumber = countryCode + digits;
-    setStep("phoneLoading");
-    try {
-      const { error } = await supabase
-        .from("early_access")
-        .insert([{ phone_number: fullPhoneNumber }]);
-      if (error && error.code !== "23505") {
-        setPhoneError(error.message);
-        setStep("phone");
-      } else {
-        // Link phone to the browser's cart session in the background.
-        capturePhone(fullPhoneNumber);
-        setSubmittedDigits(fullPhoneNumber);
-        setStep("email");
-      }
-    } catch {
-      setPhoneError("Something went wrong. Try again.");
-      setStep("phone");
-    }
-  };
-
-  const handleEmailSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
-      setEmailError("Enter a valid email.");
-      return;
-    }
-    setStep("emailLoading");
-    try {
-      const res = await fetch("/api/vip/attach-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: submittedDigits, email: cleaned }),
-      });
-      const j = await res.json();
-      if (!j.ok) {
-        setEmailError(j.error === "invalid_email" ? "Enter a valid email." : "Could not save email — try again.");
-        setStep("email");
-        return;
-      }
-      setStep("success");
-    } catch {
-      setEmailError("Network error — try again.");
-      setStep("email");
-    }
-  };
-
-  const handleEmailSkip = () => {
-    setStep("success");
-  };
-
   // Real site unlocks here — via the correct password, or automatically
-  // once the countdown reaches zero.
-  if (SHOW_LIVE_HOMEPAGE || accessGranted || isComplete) {
+  // once the countdown reaches zero (unless the site is switched to
+  // closed in src/lib/site-status.ts, which keeps the VIP gate up).
+  if (SHOW_LIVE_HOMEPAGE || accessGranted || (isComplete && !SITE_CLOSED)) {
     return <HomepageLive />;
   }
 
@@ -254,9 +137,9 @@ export default function Home() {
         />
       </div>
 
-      {/* Carousel — bg-removed product fits cycle here with a slide-fade.
-          Managed in /admin/homepage. Falls back to the legacy video URL
-          if no carousel images are configured. */}
+      {/* Media slot between the logo and the heading. The rotating product
+          carousel was removed (new imagery coming); only a video set in
+          /admin/homepage renders here, otherwise the slot stays empty. */}
       {carouselVideoUrl ? (
         <video
           src={carouselVideoUrl}
@@ -268,7 +151,7 @@ export default function Home() {
           style={{ backgroundColor: '#f5f3ef' }}
         />
       ) : (
-        <HomepageCarousel />
+        <div className="h-4 sm:h-6" />
       )}
 
       {/* Heading + countdown. Once LAUNCH_DATE passes the component above
@@ -282,7 +165,9 @@ export default function Home() {
           VIP Early Access
         </h1>
       </div>
-      <div className="w-full max-w-sm border border-neutral-300 px-4 sm:px-6 py-4 sm:py-6 flex items-center justify-around mb-6 sm:mb-10">
+      {/* Countdown only while there's time left — a closed site past the
+          launch date shouldn't show a row of zeros. */}
+      {!isComplete && <div className="w-full max-w-sm border border-neutral-300 px-4 sm:px-6 py-4 sm:py-6 flex items-center justify-around mb-6 sm:mb-10">
         {[
           { val: timeLeft.days, label: "Days" },
           { val: timeLeft.hours, label: "Hrs" },
@@ -297,7 +182,7 @@ export default function Home() {
             {i < arr.length - 1 && <span className="text-neutral-300 font-thin mb-3 sm:mb-4">:</span>}
           </div>
         ))}
-      </div>
+      </div>}
 
       {/* Password — hidden behind the 5-tap-logo secret. */}
       {showPassword && <form onSubmit={handleEnter} className="w-full max-w-sm mb-3">
@@ -325,127 +210,7 @@ export default function Home() {
         )}
       </form>}
 
-      {/* Step 1 — Phone signup */}
-      {(step === "phone" || step === "phoneLoading") && (
-        <form onSubmit={handleSignup} className="w-full max-w-sm flex flex-col gap-2 sm:gap-3">
-          <div className="relative">
-            <div className={`flex items-center border rounded-sm bg-white px-3 sm:px-4 py-2.5 sm:py-3 gap-2 ${
-              phoneError ? "border-red-400" : "border-neutral-300 focus-within:border-neutral-500"
-            }`}>
-              <button
-                type="button"
-                onClick={() => setShowCountryDropdown(!showCountryDropdown)}
-                className="flex items-center gap-1.5 px-2 py-1 hover:bg-neutral-50 rounded transition-colors"
-              >
-                <span className="text-base sm:text-lg">{countries.find(c => c.code === countryCode)?.flag}</span>
-                <span className="text-[10px] sm:text-[11px] text-neutral-600 font-medium">{countryCode}</span>
-              </button>
-              <div className="w-px h-4 bg-neutral-200" />
-              <input
-                type="tel"
-                value={phone}
-                onChange={handlePhoneChange}
-                placeholder="1234567890"
-                className="flex-1 text-[12px] sm:text-[13px] font-light text-black bg-transparent outline-none placeholder:text-neutral-400"
-              />
-            </div>
-            {showCountryDropdown && (
-              <div className="absolute top-full left-0 w-full mt-1 bg-white border border-neutral-300 rounded-sm shadow-lg z-10 max-h-48 overflow-y-auto">
-                {countries.map((c) => (
-                  <button
-                    key={c.code}
-                    type="button"
-                    onClick={() => {
-                      setCountryCode(c.code);
-                      setShowCountryDropdown(false);
-                    }}
-                    className={`w-full text-left px-3 sm:px-4 py-2 text-[11px] sm:text-[12px] flex items-center gap-2 hover:bg-neutral-50 transition-colors ${
-                      countryCode === c.code ? "bg-neutral-100" : ""
-                    }`}
-                  >
-                    <span className="text-base">{c.flag}</span>
-                    <span className="font-medium">{c.code}</span>
-                    <span className="text-neutral-500">{c.name}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          {phoneError && (
-            <p className="text-[9px] text-red-400 tracking-[0.1em] uppercase leading-relaxed">{phoneError}</p>
-          )}
-
-          <p className="text-[8px] text-neutral-300 leading-relaxed tracking-[0.03em]">
-            By submitting you consent to marketing texts. Msg &amp; data rates may apply. Reply STOP to unsubscribe.
-          </p>
-
-          <button
-            type="submit"
-            disabled={step === "phoneLoading"}
-            className="w-full py-3 sm:py-4 rounded-sm transition-colors bg-black hover:bg-[#111] text-white disabled:opacity-60"
-          >
-            {step === "phoneLoading"
-              ? "..."
-              : <span className="text-[10px] sm:text-[11px] tracking-[0.35em] sm:tracking-[0.4em] uppercase font-medium">Join VIP</span>}
-          </button>
-        </form>
-      )}
-
-      {/* Step 2 — Email capture */}
-      {(step === "email" || step === "emailLoading") && (
-        <form onSubmit={handleEmailSubmit} className="w-full max-w-sm flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-2 duration-500">
-          <p className="text-[10px] text-neutral-500 uppercase tracking-[0.4em] text-center mb-1">
-            Phone added — add your email
-          </p>
-          <div className={`flex items-center border rounded-sm bg-white px-4 py-3 ${
-            emailError ? "border-red-400" : "border-neutral-300 focus-within:border-neutral-500"
-          }`}>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(""); }}
-              placeholder="Email Address"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              className="flex-1 text-[13px] font-light text-black bg-transparent outline-none placeholder:text-neutral-400"
-            />
-          </div>
-          {emailError && (
-            <p className="text-[9px] text-red-400 tracking-[0.1em] uppercase leading-relaxed">{emailError}</p>
-          )}
-          <p className="text-[8px] text-neutral-300 leading-relaxed tracking-[0.03em]">
-            We&apos;ll only send drop notices and the occasional editorial.
-          </p>
-          <button
-            type="submit"
-            disabled={step === "emailLoading"}
-            className="w-full py-4 rounded-sm text-[13px] font-semibold tracking-[0.05em] transition-colors bg-black hover:bg-[#111] text-white disabled:opacity-60"
-          >
-            {step === "emailLoading"
-              ? "..."
-              : <span className="text-[11px] tracking-[0.4em] uppercase font-medium">Confirm</span>}
-          </button>
-          <button
-            type="button"
-            onClick={handleEmailSkip}
-            className="text-[9px] text-neutral-400 uppercase tracking-[0.3em] hover:text-black transition-colors py-1"
-          >
-            Skip
-          </button>
-        </form>
-      )}
-
-      {/* Final success */}
-      {step === "success" && (
-        <div className="w-full max-w-sm animate-in fade-in slide-in-from-bottom-2 duration-500">
-          <div className="w-full py-4 rounded-sm text-center bg-neutral-200 text-neutral-600">
-            <span className="text-[11px] tracking-[0.4em] uppercase font-medium">
-              You&apos;re on the list
-            </span>
-          </div>
-        </div>
-      )}
+      <VipSignupForm />
 
       {/* Sneak-peek escape hatch — collections/checkout stay locked. */}
       <Link

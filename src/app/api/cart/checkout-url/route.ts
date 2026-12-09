@@ -6,7 +6,10 @@
 // We embed `attributes[lb_session_id]=<uuid>` in the URL so when the
 // orders/paid webhook fires, we can match the resulting order back to
 // our cart row (see app/api/shopify/webhook/order-paid/route.ts).
+import { cookies } from 'next/headers';
 import { buildCheckoutUrl } from '@/lib/shopify';
+import { SITE_CLOSED } from '@/lib/site-status';
+import { ACCESS_KEY } from '@/lib/site-access';
 import {
   getOrCreateCart,
   getOrCreateSessionId,
@@ -17,6 +20,14 @@ import {
 } from '@/lib/cart-session';
 
 export async function POST() {
+  // Closed storefront: only the team (homepage password → cookie) can
+  // reach Shopify checkout, e.g. visitors with a leftover cart can't.
+  if (SITE_CLOSED && (await cookies()).get(ACCESS_KEY)?.value !== 'true') {
+    return Response.json(
+      { ok: false, error: 'site_closed', message: 'The shop is closed right now. Join VIP for early access.' },
+      { status: 403 }
+    );
+  }
   if (!isCartTrackingEnabled()) {
     return Response.json(
       { ok: false, error: 'cart_tracking_disabled' },

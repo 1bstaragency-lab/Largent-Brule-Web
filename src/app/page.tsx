@@ -154,7 +154,10 @@ export default function Home() {
         />
       </div>
 
-      {/* Collection label — sits directly above the carousel. */}
+      {/* Release title + collection label — directly above the carousel. */}
+      <h1 className="text-center text-lg sm:text-2xl font-extrabold uppercase tracking-[0.12em] leading-tight text-black mb-2 sm:mb-3 shrink-0">
+        L&apos;Argent Brûlé — 12.22
+      </h1>
       <p className="text-center text-[6px] sm:text-[7px] leading-[2.4] text-neutral-500 uppercase tracking-[0.5em] sm:tracking-[0.6em] font-light mb-3 sm:mb-4 shrink-0">
         Collections Automne-Hiver<br />(pour Hommes + Femme)
       </p>

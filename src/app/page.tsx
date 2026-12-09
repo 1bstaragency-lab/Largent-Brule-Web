@@ -141,14 +141,14 @@ export default function Home() {
 
       {/* Logo — tap 5× to reveal admin password field */}
       <div
-        className="relative w-56 h-16 sm:w-72 sm:h-24 mb-2 sm:mb-4 cursor-default select-none shrink-0"
+        className="relative w-80 h-24 sm:w-[26rem] sm:h-32 mb-2 sm:mb-4 cursor-default select-none shrink-0"
         onClick={handleLogoTap}
       >
         <Image
           src="/logo_script_final.png"
           alt="L'Argent Brûlé"
           fill
-          sizes="288px"
+          sizes="(max-width: 640px) 320px, 416px"
           className="object-contain"
           priority
         />

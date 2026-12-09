@@ -19,22 +19,30 @@ export async function POST(req: Request) {
   const digits = (body.phone || '').replace(/\D/g, '');
   const email = (body.email || '').trim().toLowerCase();
 
-  if (digits.length < 10) {
+  if (digits.length < 8) {
     return Response.json({ ok: false, error: 'phone_required' }, { status: 400 });
   }
   if (!EMAIL_RE.test(email) || email.length > 200) {
     return Response.json({ ok: false, error: 'invalid_email' }, { status: 400 });
   }
 
-  // Match by either canonical 10-digit or 11-digit-leading-1 storage formats.
-  const tenDigit = digits.length === 11 && digits.startsWith('1') ? digits.slice(1) : digits;
-  const elevenDigit = digits.length === 10 ? '1' + digits : digits;
+  const update = { email, email_captured_at: new Date().toISOString() };
+  const attach = (phones: string[]) =>
+    supabaseAdmin
+      .from('early_access')
+      .update(update)
+      .in('phone_number', phones)
+      .select('id, phone_number, email');
 
-  const { data, error } = await supabaseAdmin
-    .from('early_access')
-    .update({ email, email_captured_at: new Date().toISOString() })
-    .or(`phone_number.eq.${tenDigit},phone_number.eq.${elevenDigit}`)
-    .select('id, phone_number, email');
+  // The signup form stores "+<country><number>" (international support),
+  // so try that exact form first. Fall back to the legacy US formats
+  // (10-digit / 11-digit-leading-1) for rows saved before that change.
+  let { data, error } = await attach(['+' + digits]);
+  if (!error && (!data || data.length === 0)) {
+    const tenDigit = digits.length === 11 && digits.startsWith('1') ? digits.slice(1) : digits;
+    const elevenDigit = digits.length === 10 ? '1' + digits : digits;
+    ({ data, error } = await attach(Array.from(new Set([tenDigit, elevenDigit]))));
+  }
 
   if (error) {
     return Response.json({ ok: false, error: error.message }, { status: 500 });

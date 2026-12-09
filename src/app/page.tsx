@@ -179,14 +179,6 @@ export default function Home() {
         </p>
       </div>
 
-      {/* Heading + countdown. Once LAUNCH_DATE passes the component above
-          this early-returns into the real homepage, so this only ever
-          renders pre-launch. */}
-      <div className="text-center mb-6 sm:mb-10">
-        <h1 className="text-[11px] sm:text-[13px] font-medium uppercase tracking-[0.4em] sm:tracking-[0.5em] text-black">
-          VIP Early Access
-        </h1>
-      </div>
       {/* Countdown only while there's time left — a closed site past the
           launch date shouldn't show a row of zeros. */}
       {!isComplete && <div className="w-full max-w-sm border border-neutral-300 px-4 sm:px-6 py-4 sm:py-6 flex items-center justify-around mb-6 sm:mb-10">

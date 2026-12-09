@@ -56,7 +56,12 @@ export function HomepageCarousel({ images, variant = "contain" }: Props = {}) {
     <div
       className={
         variant === "cover"
-          ? "relative h-[29vh] sm:h-[35vh] aspect-[9/16] max-w-full mb-6 sm:mb-8 overflow-hidden shrink-0"
+          ? // Sized by width at the photos' native 1200x2133 (9:16) ratio so
+            // nothing is cropped or distorted. Width is the smallest of: a share
+            // of the screen width, what fits in ~44% of the *small* viewport
+            // height (svh doesn't jump as mobile browser toolbars show/hide),
+            // and a hard cap for desktop.
+            "relative aspect-[1200/2133] w-[min(56vw,calc(44svh*0.5626),15rem)] sm:w-[min(calc(46svh*0.5626),17rem)] mb-5 sm:mb-8 overflow-hidden shrink-0 bg-[#e9e5dd]"
           : "relative w-full h-[42vh] sm:max-w-md sm:h-auto sm:aspect-[4/5] mb-4 sm:mb-8 overflow-hidden max-sm:shrink-0"
       }
     >
@@ -103,7 +108,7 @@ export function HomepageCarousel({ images, variant = "contain" }: Props = {}) {
               alt=""
               fill
               priority={i === 0}
-              sizes={variant === "cover" ? "(max-width: 640px) 38vw, 200px" : "(max-width: 768px) 100vw, 448px"}
+              sizes={variant === "cover" ? "(max-width: 640px) 56vw, 272px" : "(max-width: 768px) 100vw, 448px"}
               className={variant === "cover" ? "object-cover object-center" : "object-contain object-bottom"}
               unoptimized={variant !== "cover"}
             />

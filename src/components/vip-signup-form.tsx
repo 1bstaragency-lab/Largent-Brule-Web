@@ -151,7 +151,7 @@ export function VipSignupForm() {
                 type="tel"
                 value={phone}
                 onChange={handlePhoneChange}
-                placeholder="📱"
+                placeholder="PHONE NUMBER"
                 aria-label="Phone number"
                 autoComplete="tel-national"
                 className="flex-1 text-[12px] sm:text-[13px] font-light text-black bg-transparent outline-none placeholder:text-neutral-400"

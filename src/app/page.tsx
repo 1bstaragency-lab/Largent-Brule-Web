@@ -7,6 +7,7 @@ import { ChevronDown } from "lucide-react";
 import { HomepageLive } from "@/components/homepage-live";
 import { useCountdown } from "@/lib/countdown";
 import { SITE_CLOSED } from "@/lib/site-status";
+import { HomepageCarousel } from "@/components/homepage-carousel";
 import { VipSignupForm } from "@/components/vip-signup-form";
 import { grantAccess, hasAccess } from "@/lib/site-access";
 
@@ -17,6 +18,14 @@ const SHOW_LIVE_HOMEPAGE = false;
 
 // ← change this to whatever password you want
 const SITE_PASSWORD = "SS26";
+
+// Lookbook photos shown in the carousel between the logo and the heading.
+const GATE_CAROUSEL_IMAGES = [
+  "/carousel/look-1.jpg",
+  "/carousel/look-2.jpg",
+  "/carousel/look-3.jpg",
+  "/carousel/look-4.jpg",
+];
 
 const NAV_LINKS = [
   { label: "Lookbook", href: "/lookbook" },
@@ -43,7 +52,6 @@ export default function Home() {
       setLogoTaps(0);
     }
   };
-  const [carouselVideoUrl, setCarouselVideoUrl] = useState<string | null>(null);
 
   const { timeLeft, isComplete } = useCountdown();
 
@@ -62,19 +70,6 @@ export default function Home() {
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
-  }, []);
-
-  // Pull the homepage carousel video URL (set by /admin/homepage). If
-  // none is configured the slot collapses silently.
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/public/homepage-video")
-      .then((r) => r.json())
-      .then((j) => {
-        if (!cancelled) setCarouselVideoUrl((j.url as string) || null);
-      })
-      .catch(() => {/* leave null — homepage just won't show a video */});
-    return () => { cancelled = true; };
   }, []);
 
   const handleEnter = (e: React.FormEvent) => {
@@ -137,22 +132,8 @@ export default function Home() {
         />
       </div>
 
-      {/* Media slot between the logo and the heading. The rotating product
-          carousel was removed (new imagery coming); only a video set in
-          /admin/homepage renders here, otherwise the slot stays empty. */}
-      {carouselVideoUrl ? (
-        <video
-          src={carouselVideoUrl}
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="w-full max-w-md aspect-[4/5] object-cover mb-8"
-          style={{ backgroundColor: '#f5f3ef' }}
-        />
-      ) : (
-        <div className="h-4 sm:h-6" />
-      )}
+      {/* Lookbook carousel between the logo and the heading. */}
+      <HomepageCarousel images={GATE_CAROUSEL_IMAGES} variant="cover" />
 
       {/* Heading + countdown. Once LAUNCH_DATE passes the component above
           this early-returns into the real homepage, so this only ever

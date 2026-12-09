@@ -157,8 +157,8 @@ export default function Home() {
       {/* Heading + countdown. Once LAUNCH_DATE passes the component above
           this early-returns into the real homepage, so this only ever
           renders pre-launch. */}
-      <div className="text-center mb-6 sm:mb-10 space-y-1.5 sm:space-y-2">
-        <p className="text-[8px] sm:text-[9px] text-neutral-500 uppercase tracking-[0.5em] sm:tracking-[0.6em] font-light">
+      <div className="text-center mb-6 sm:mb-10 space-y-3 sm:space-y-4">
+        <p className="text-[6px] sm:text-[7px] leading-[2.4] text-neutral-500 uppercase tracking-[0.5em] sm:tracking-[0.6em] font-light">
           Collections Automne-Hiver<br />(pour Hommes + Femme)
         </p>
         <h1 className="text-[11px] sm:text-[13px] font-medium uppercase tracking-[0.4em] sm:tracking-[0.5em] text-black">

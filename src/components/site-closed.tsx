@@ -19,8 +19,8 @@ function ClosedView() {
       {/* Mobile spacer to clear fixed header */}
       <div className="h-8 lg:h-0" />
       <div className="flex flex-col items-center justify-center min-h-[70vh] text-center space-y-10">
-        <div className="space-y-4">
-          <p className="text-[9px] text-neutral-500 uppercase tracking-[0.6em] font-light">
+        <div className="space-y-5">
+          <p className="text-[7px] leading-[2.4] text-neutral-500 uppercase tracking-[0.6em] font-light">
             Collections Automne-Hiver<br />(pour Hommes + Femme)
           </p>
           <h1 className="text-[14px] uppercase font-bold tracking-[0.4em]">Coming Soon</h1>

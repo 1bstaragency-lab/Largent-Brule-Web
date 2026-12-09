@@ -8,6 +8,7 @@ import { HomepageLive } from "@/components/homepage-live";
 import { useCountdown } from "@/lib/countdown";
 import { SITE_CLOSED } from "@/lib/site-status";
 import { HomepageCarousel } from "@/components/homepage-carousel";
+import { LifestyleMontage } from "@/components/lifestyle-montage";
 import { VipSignupForm } from "@/components/vip-signup-form";
 import { grantAccess, hasAccess } from "@/lib/site-access";
 
@@ -26,6 +27,23 @@ const GATE_CAROUSEL_IMAGES = [
   "/carousel/look-3.jpg",
   "/carousel/look-4.jpg",
 ];
+
+// Real-people / lifestyle shots for the quick-cut montage beside the
+// editorial carousel. Kept short on purpose so it never feels busy.
+const GATE_LIFESTYLE_IMAGES = [
+  "/lifestyle/life-1.jpg",
+  "/lifestyle/life-2.jpg",
+  "/lifestyle/life-3.jpg",
+  "/lifestyle/life-4.jpg",
+  "/lifestyle/life-5.jpg",
+];
+
+// Both showcase panels share one 9:16 frame size. Mobile: two side by side
+// within the screen width and ~40% of the small viewport height. Desktop:
+// capped so the gate still fits the countdown and signup below.
+const SHOWCASE_FRAME =
+  "aspect-[1200/2133] w-[min(42vw,calc(40svh*0.5626),12rem)] sm:w-[min(calc(46svh*0.5626),16rem)]";
+const SHOWCASE_SIZES = "(max-width: 640px) 42vw, 256px";
 
 const NAV_LINKS = [
   { label: "Lookbook", href: "/lookbook" },
@@ -119,7 +137,7 @@ export default function Home() {
 
       {/* Logo — tap 5× to reveal admin password field */}
       <div
-        className="relative w-56 h-16 sm:w-72 sm:h-24 mb-2 sm:mb-4 cursor-default select-none max-sm:shrink-0"
+        className="relative w-56 h-16 sm:w-72 sm:h-24 mb-2 sm:mb-4 cursor-default select-none shrink-0"
         onClick={handleLogoTap}
       >
         <Image
@@ -132,16 +150,39 @@ export default function Home() {
         />
       </div>
 
-      {/* Lookbook carousel between the logo and the heading. */}
-      <HomepageCarousel images={GATE_CAROUSEL_IMAGES} variant="cover" />
+      {/* Collection label — sits directly above the carousel. */}
+      <p className="text-center text-[6px] sm:text-[7px] leading-[2.4] text-neutral-500 uppercase tracking-[0.5em] sm:tracking-[0.6em] font-light mb-3 sm:mb-4 shrink-0">
+        Collections Automne-Hiver<br />(pour Hommes + Femme)
+      </p>
+
+      {/* Showcase — editorial carousel on the left, quick-cut lifestyle
+          montage on the right. */}
+      <div className="flex items-start justify-center gap-3 sm:gap-5 mb-5 sm:mb-7 shrink-0">
+        <figure className="outline outline-1 outline-neutral-800/70">
+          <HomepageCarousel images={GATE_CAROUSEL_IMAGES} variant="cover" frameClassName={SHOWCASE_FRAME} />
+        </figure>
+        <figure className="outline outline-1 outline-neutral-800/70">
+          <LifestyleMontage images={GATE_LIFESTYLE_IMAGES} className={SHOWCASE_FRAME} sizes={SHOWCASE_SIZES} />
+        </figure>
+      </div>
+
+      {/* Collection blurb + signup prompt — bold, minimalist, below the showcase. */}
+      <div className="text-center max-w-sm mb-6 sm:mb-8 space-y-3 shrink-0 font-sans">
+        <p className="text-[9px] sm:text-[10px] leading-[1.8] text-black uppercase tracking-[0.18em] font-bold">
+          New outerwear, shirts, pants &amp; more from our new collection.
+        </p>
+        <p className="text-[9px] sm:text-[10px] leading-[1.8] text-black uppercase tracking-[0.18em] font-bold">
+          Sign up to receive official release details directly to your phone.
+        </p>
+        <p className="text-[9px] sm:text-[10px] leading-[1.8] text-black uppercase tracking-[0.18em] font-bold">
+          Enter your phone number
+        </p>
+      </div>
 
       {/* Heading + countdown. Once LAUNCH_DATE passes the component above
           this early-returns into the real homepage, so this only ever
           renders pre-launch. */}
-      <div className="text-center mb-6 sm:mb-10 space-y-3 sm:space-y-4">
-        <p className="text-[6px] sm:text-[7px] leading-[2.4] text-neutral-500 uppercase tracking-[0.5em] sm:tracking-[0.6em] font-light">
-          Collections Automne-Hiver<br />(pour Hommes + Femme)
-        </p>
+      <div className="text-center mb-6 sm:mb-10">
         <h1 className="text-[11px] sm:text-[13px] font-medium uppercase tracking-[0.4em] sm:tracking-[0.5em] text-black">
           VIP Early Access
         </h1>
@@ -193,13 +234,6 @@ export default function Home() {
 
       <VipSignupForm />
 
-      {/* Sneak-peek escape hatch — collections/checkout stay locked. */}
-      <Link
-        href="/preview"
-        className="mt-6 sm:mt-8 text-[9px] text-neutral-400 uppercase tracking-[0.35em] hover:text-black transition-colors"
-      >
-        Browse Anyway
-      </Link>
 
     </div>
   );

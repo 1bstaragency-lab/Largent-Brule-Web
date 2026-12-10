@@ -65,6 +65,7 @@ export default function Home() {
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState(false);
   const [accessGranted, setAccessGranted] = useState(false);
+  const [phoneJoined, setPhoneJoined] = useState(false);
 
   const handleLogoTap = () => {
     const next = logoTaps + 1;
@@ -174,7 +175,16 @@ export default function Home() {
       </div>
 
       {/* Collection blurb + signup prompt — bold, minimalist, below the showcase. */}
-      <div className="text-center max-w-sm mb-6 sm:mb-8 space-y-3 shrink-0 font-sans">
+      {/* Fades and collapses once the phone is submitted so the VIP
+          welcome becomes the focus. */}
+      <div
+        aria-hidden={phoneJoined}
+        className={`grid shrink-0 transition-[grid-template-rows,opacity] duration-700 ease-out ${
+          phoneJoined ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"
+        }`}
+      >
+      <div className="overflow-hidden">
+      <div className="text-center max-w-sm mb-6 sm:mb-8 space-y-3 font-sans">
         <p className="text-[9px] sm:text-[10px] leading-[1.8] text-black uppercase tracking-[0.18em] font-bold">
           New outerwear, shirts, pants &amp; more from our new collection.
         </p>
@@ -184,6 +194,8 @@ export default function Home() {
         <p className="text-[9px] sm:text-[10px] leading-[1.8] text-black uppercase tracking-[0.18em] font-bold">
           Enter your phone number
         </p>
+      </div>
+      </div>
       </div>
 
       {/* Countdown only while there's time left — a closed site past the
@@ -231,7 +243,7 @@ export default function Home() {
         )}
       </form>}
 
-      <VipSignupForm />
+      <VipSignupForm onPhoneSubmitted={() => setPhoneJoined(true)} />
 
 
     </div>

@@ -16,7 +16,12 @@ function formatPhone(raw: string): string {
   return raw.replace(/\D/g, "");
 }
 
-export function VipSignupForm() {
+export function VipSignupForm({
+  onPhoneSubmitted,
+}: {
+  /** Called once the phone number is accepted, e.g. so the page can fade its intro copy. */
+  onPhoneSubmitted?: () => void;
+} = {}) {
   const [countryCode, setCountryCode] = useState("+1");
   const [showCountryDropdown, setShowCountryDropdown] = useState(false);
   const [phone, setPhone] = useState("");
@@ -91,6 +96,7 @@ export function VipSignupForm() {
         capturePhone(fullPhoneNumber);
         setSubmittedDigits(fullPhoneNumber);
         setStep("email");
+        onPhoneSubmitted?.();
       }
     } catch {
       setPhoneError("Something went wrong. Try again.");

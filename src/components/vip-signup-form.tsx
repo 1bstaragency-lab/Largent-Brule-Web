@@ -202,8 +202,26 @@ export function VipSignupForm() {
       {/* Step 2 — Email capture */}
       {(step === "email" || step === "emailLoading") && (
         <form onSubmit={handleEmailSubmit} className="w-full max-w-sm flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-2 duration-500">
-          <p className="text-[10px] text-neutral-500 uppercase tracking-[0.4em] text-center mb-1">
-            Phone added — add your email
+          {/* VIP confirmation — shown the moment the phone is accepted */}
+          <div className="text-center mb-2 animate-in fade-in zoom-in-95 duration-700 [animation-fill-mode:both]">
+            <p className="text-[8px] sm:text-[9px] text-neutral-400 uppercase tracking-[0.5em]">
+              Accès privé confirmé
+            </p>
+            <p
+              className="text-[38px] sm:text-[44px] leading-none text-black mt-2 animate-in fade-in slide-in-from-bottom-1 duration-1000 [animation-delay:150ms] [animation-fill-mode:both]"
+              style={{ fontFamily: "var(--font-scriptina)" }}
+            >
+              Bienvenue
+            </p>
+            <div className="mx-auto my-3 h-px w-10 bg-[#b8a27a] animate-in fade-in zoom-in-50 duration-700 [animation-delay:300ms] [animation-fill-mode:both]" />
+            <p className="text-[9px] sm:text-[10px] text-neutral-500 uppercase tracking-[0.35em] leading-relaxed animate-in fade-in duration-700 [animation-delay:500ms] [animation-fill-mode:both]">
+              You&apos;re in. Your access is secured.
+            </p>
+          </div>
+
+          {/* Optional email */}
+          <p className="text-center text-[9px] sm:text-[10px] text-neutral-500 uppercase tracking-[0.25em] leading-relaxed animate-in fade-in duration-700 [animation-delay:800ms] [animation-fill-mode:both]">
+            Optional: enter your email for exclusive discounts &amp; sample sales.
           </p>
           <div className={`flex items-center border rounded-sm bg-white px-4 py-3 ${
             emailError ? "border-red-400" : "border-neutral-300 focus-within:border-neutral-500"
@@ -222,9 +240,6 @@ export function VipSignupForm() {
           {emailError && (
             <p className="text-[9px] text-red-400 tracking-[0.1em] uppercase leading-relaxed">{emailError}</p>
           )}
-          <p className="text-[8px] text-neutral-300 leading-relaxed tracking-[0.03em]">
-            We&apos;ll only send drop notices and the occasional editorial.
-          </p>
           <button
             type="submit"
             disabled={step === "emailLoading"}
@@ -232,25 +247,36 @@ export function VipSignupForm() {
           >
             {step === "emailLoading"
               ? "..."
-              : <span className="text-[11px] tracking-[0.4em] uppercase font-medium">Confirm</span>}
+              : <span className="text-[11px] tracking-[0.4em] uppercase font-medium">Send me offers</span>}
           </button>
           <button
             type="button"
             onClick={handleEmailSkip}
             className="text-[9px] text-neutral-400 uppercase tracking-[0.3em] hover:text-black transition-colors py-1"
           >
-            Skip
+            No thanks
           </button>
         </form>
       )}
 
-      {/* Final success */}
+      {/* Final success — VIP membership card */}
       {step === "success" && (
-        <div className="w-full max-w-sm animate-in fade-in slide-in-from-bottom-2 duration-500">
-          <div className="w-full py-4 rounded-sm text-center bg-neutral-200 text-neutral-600">
-            <span className="text-[11px] tracking-[0.4em] uppercase font-medium">
-              You&apos;re on the list
-            </span>
+        <div className="w-full max-w-sm animate-in fade-in zoom-in-95 duration-700 [animation-fill-mode:both]">
+          <div className="relative bg-[#0b0b0b] text-[#f4efe6] rounded-sm px-6 py-9 sm:py-10 text-center overflow-hidden">
+            <div className="pointer-events-none absolute inset-2 border border-[#b8a27a]/30 rounded-[1px]" />
+            <p
+              className="relative text-[40px] sm:text-[46px] leading-none animate-in fade-in slide-in-from-bottom-1 duration-1000 [animation-delay:150ms] [animation-fill-mode:both]"
+              style={{ fontFamily: "var(--font-scriptina)" }}
+            >
+              Bienvenue
+            </p>
+            <div className="relative mx-auto my-4 h-px w-10 bg-[#b8a27a]" />
+            <p className="relative text-[10px] sm:text-[11px] uppercase tracking-[0.4em] font-medium animate-in fade-in duration-700 [animation-delay:400ms] [animation-fill-mode:both]">
+              You&apos;re on the VIP list
+            </p>
+            <p className="relative mt-2 text-[9px] sm:text-[10px] uppercase tracking-[0.25em] text-[#f4efe6]/50 animate-in fade-in duration-700 [animation-delay:600ms] [animation-fill-mode:both]">
+              First access to every drop
+            </p>
           </div>
         </div>
       )}

@@ -253,7 +253,7 @@ export function VipSignupForm({
           >
             {step === "emailLoading"
               ? "..."
-              : <span className="text-[11px] tracking-[0.4em] uppercase font-medium">Send me offers</span>}
+              : <span className="text-[11px] tracking-[0.4em] uppercase font-medium">Enter</span>}
           </button>
           <button
             type="button"

@@ -14,14 +14,14 @@ export default function LookbookPage() {
         </h1>
       </div>
 
-      {/* Full-bleed image stack */}
+      {/* Image stack */}
       <div className="flex flex-col gap-1">
 
-        {/* Image 0 — Editorial/Car */}
-        <div className="relative w-full aspect-[16/7]">
+        {/* Look 01 — Wide */}
+        <div className="relative w-full aspect-[1920/823]">
           <Image
-            src="/hf_20260521_214620_f138056b-c352-4738-8944-1db1d9e1b6e7.png"
-            alt="L'Argent Brûlé S/S 26 — Editorial"
+            src="/lookbook/ss26-look-01.png"
+            alt="L'Argent Brûlé S/S 26 — Look 01"
             fill
             className="object-cover object-center"
             priority
@@ -29,34 +29,41 @@ export default function LookbookPage() {
           />
         </div>
 
-        {/* Image 1 — Product/Still */}
-        <div className="relative w-full aspect-[16/7]">
+        {/* Looks 02–04 — Portrait row */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-1">
+          {[
+            { src: "/lookbook/ss26-look-02.png", alt: "L'Argent Brûlé S/S 26 — Look 02" },
+            { src: "/lookbook/ss26-look-03.png", alt: "L'Argent Brûlé S/S 26 — Look 03" },
+            { src: "/lookbook/ss26-look-04.png", alt: "L'Argent Brûlé S/S 26 — Look 04" },
+          ].map((look) => (
+            <div key={look.src} className="relative w-full aspect-[4/5]">
+              <Image
+                src={look.src}
+                alt={look.alt}
+                fill
+                className="object-cover object-center"
+                sizes="(min-width: 768px) 33vw, 100vw"
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Look 05 — Wide */}
+        <div className="relative w-full aspect-[1920/823]">
           <Image
-            src="/hf_20260521_073428_d29afd76-3547-4fd5-a1eb-483812ab9283.png"
-            alt="L'Argent Brûlé S/S 26 — Leather Cargo Pants"
+            src="/lookbook/ss26-look-05.png"
+            alt="L'Argent Brûlé S/S 26 — Look 05"
             fill
             className="object-cover object-center"
-            priority
             sizes="100vw"
           />
         </div>
 
-        {/* Image 2 — Model/Editorial */}
-        <div className="relative w-full aspect-[16/7]">
+        {/* Look 06 — Wide */}
+        <div className="relative w-full aspect-[1920/823]">
           <Image
-            src="/hf_20260521_073327_f5f42ea1-bbdd-412c-b885-c5c43a1e1c5b.png"
-            alt="L'Argent Brûlé S/S 26 — Editorial"
-            fill
-            className="object-cover object-center"
-            sizes="100vw"
-          />
-        </div>
-
-        {/* Image 3 — Product/Still */}
-        <div className="relative w-full aspect-[16/7]">
-          <Image
-            src="/hf_20260521_073334_bad353eb-813a-426f-9939-b78904e74044.png"
-            alt="L'Argent Brûlé S/S 26 — Leather Pants Detail"
+            src="/lookbook/ss26-look-06.png"
+            alt="L'Argent Brûlé S/S 26 — Look 06"
             fill
             className="object-cover object-center"
             sizes="100vw"

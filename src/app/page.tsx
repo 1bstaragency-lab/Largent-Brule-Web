@@ -157,7 +157,7 @@ export default function Home() {
 
       {/* Release title + collection label — directly above the carousel. */}
       <h1 className="text-center text-lg sm:text-2xl font-extrabold uppercase tracking-[0.12em] leading-tight text-black mb-2 sm:mb-3 shrink-0">
-        L&apos;Argent Brûlé — 12.22
+        L&apos;Argent Brûlé — 01.22
       </h1>
       <p className="text-center text-[6px] sm:text-[7px] leading-[2.4] text-neutral-500 uppercase tracking-[0.5em] sm:tracking-[0.6em] font-light mb-3 sm:mb-4 shrink-0">
         Collections Automne-Hiver<br />(pour Hommes + Femme)
@@ -200,20 +200,17 @@ export default function Home() {
 
       {/* Countdown only while there's time left — a closed site past the
           launch date shouldn't show a row of zeros. */}
-      {!isComplete && <div className="w-full max-w-sm border border-neutral-300 px-4 sm:px-6 py-4 sm:py-6 flex items-center justify-around mb-6 sm:mb-10">
+      {!isComplete && <div className="flex items-baseline justify-center gap-3 sm:gap-4 mb-5 sm:mb-7 shrink-0 tabular-nums" aria-label="Countdown to release">
         {[
-          { val: timeLeft.days, label: "Days" },
-          { val: timeLeft.hours, label: "Hrs" },
-          { val: timeLeft.minutes, label: "Min" },
-          { val: timeLeft.seconds, label: "Sec" },
-        ].map((unit, i, arr) => (
-          <div key={unit.label} className="flex items-center gap-2 sm:gap-3 md:gap-6">
-            <div className="flex flex-col items-center gap-1 sm:gap-2">
-              <span className="text-xl sm:text-3xl font-light tracking-[0.1em]">{unit.val}</span>
-              <span className="text-[7px] text-neutral-400 uppercase tracking-[0.3em] sm:tracking-[0.4em]">{unit.label}</span>
-            </div>
-            {i < arr.length - 1 && <span className="text-neutral-300 font-thin mb-3 sm:mb-4">:</span>}
-          </div>
+          { val: timeLeft.days, label: "D" },
+          { val: timeLeft.hours, label: "H" },
+          { val: timeLeft.minutes, label: "M" },
+          { val: timeLeft.seconds, label: "S" },
+        ].map((unit) => (
+          <span key={unit.label} className="flex items-baseline gap-[3px]">
+            <span className="text-xs sm:text-sm font-light tracking-[0.15em] text-black">{unit.val}</span>
+            <span className="text-[7px] text-neutral-400 uppercase tracking-[0.2em]">{unit.label}</span>
+          </span>
         ))}
       </div>}
 

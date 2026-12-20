@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export const LAUNCH_DATE = new Date("2027-01-22T13:30:00-05:00"); // Jan 22, 2027 · 1:30 PM EST (Eastern)
+export const LAUNCH_DATE = new Date("2027-01-22T12:00:00-05:00"); // Jan 22, 2027 · 12:00 PM EST (Eastern)
 
 export function useCountdown() {
   const [timeLeft, setTimeLeft] = useState({ days: "00", hours: "00", minutes: "00", seconds: "00" });

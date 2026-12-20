@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { HomepageLive } from "@/components/homepage-live";
 import { useCountdown } from "@/lib/countdown";
+import { WaitlistPanel, useWaitlistCount } from "@/components/waitlist-panel";
 import { SITE_CLOSED } from "@/lib/site-status";
 import { HomepageCarousel } from "@/components/homepage-carousel";
 import { LifestyleMontage } from "@/components/lifestyle-montage";
@@ -49,6 +50,11 @@ const SHOWCASE_FRAME =
   "aspect-[1200/2133] w-[min(42vw,calc(40svh*0.5626),12rem)] sm:w-[min(calc(46svh*0.5626),16rem)]";
 const SHOWCASE_SIZES = "(max-width: 640px) 42vw, 256px";
 
+// How long the intro shows on landing before fading to the drop info.
+const INTRO_MS = 5000;
+// How long the success card stays before the page returns to the intro.
+const SUCCESS_MS = 4000;
+
 const NAV_LINKS = [
   { label: "Lookbook", href: "/lookbook" },
   { label: "Our Story", href: "/our-story" },
@@ -66,6 +72,14 @@ export default function Home() {
   const [passwordError, setPasswordError] = useState(false);
   const [accessGranted, setAccessGranted] = useState(false);
   const [phoneJoined, setPhoneJoined] = useState(false);
+  // Which message shows above the signup: the collection intro or the
+  // waitlist panel. Intro on landing → drop info after INTRO_MS, which
+  // stays until the visitor signs up → back to the intro for good.
+  const [slot, setSlot] = useState<"intro" | "waitlist">("intro");
+  const [signedUp, setSignedUp] = useState(false);
+  // Bumped to remount the signup form back to its first step.
+  const [formKey, setFormKey] = useState(0);
+  const { count: waitlistCount, bump: bumpWaitlist } = useWaitlistCount();
 
   const handleLogoTap = () => {
     const next = logoTaps + 1;
@@ -83,6 +97,29 @@ export default function Home() {
   useEffect(() => {
     if (hasAccess()) setAccessGranted(true);
   }, []);
+
+  // Swap the landing intro for the drop info once, after INTRO_MS.
+  useEffect(() => {
+    if (signedUp) return;
+    const t = setTimeout(() => setSlot("waitlist"), INTRO_MS);
+    return () => clearTimeout(t);
+  }, [signedUp]);
+
+  const handlePhoneSubmitted = () => {
+    bumpWaitlist();
+    setPhoneJoined(true);
+  };
+
+  // After the success card: reset the form and fade back to the intro,
+  // which then stays.
+  const handleSignupSuccess = () => {
+    setTimeout(() => {
+      setSignedUp(true);
+      setFormKey((k) => k + 1);
+      setSlot("intro");
+      setPhoneJoined(false);
+    }, SUCCESS_MS);
+  };
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -174,26 +211,41 @@ export default function Home() {
         </figure>
       </div>
 
-      {/* Collection blurb + signup prompt — bold, minimalist, below the showcase. */}
-      {/* Fades and collapses once the phone is submitted so the VIP
-          welcome becomes the focus. */}
+      {/* Message slot — the collection intro and the waitlist panel share
+          one spot and cross-fade (intro → drop info → intro after signup). The whole slot collapses while someone
+          is signing up so the VIP welcome becomes the focus. */}
       <div
         aria-hidden={phoneJoined}
-        className={`grid shrink-0 transition-[grid-template-rows,opacity] duration-700 ease-out ${
+        className={`grid w-full max-w-sm shrink-0 transition-[grid-template-rows,opacity] duration-700 ease-out ${
           phoneJoined ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"
         }`}
       >
       <div className="overflow-hidden">
-      <div className="text-center max-w-sm mb-6 sm:mb-8 space-y-3 font-sans">
-        <p className="text-[9px] sm:text-[10px] leading-[1.8] text-black uppercase tracking-[0.18em] font-bold">
-          New outerwear, shirts, pants &amp; more from our new collection.
-        </p>
-        <p className="text-[9px] sm:text-[10px] leading-[1.8] text-black uppercase tracking-[0.18em] font-bold">
-          Sign up to receive official release details directly to your phone.
-        </p>
-        <p className="text-[9px] sm:text-[10px] leading-[1.8] text-black uppercase tracking-[0.18em] font-bold">
-          Enter your phone number
-        </p>
+      <div className="grid items-center mb-6 sm:mb-8">
+        <div
+          aria-hidden={slot !== "intro"}
+          className={`[grid-area:1/1] text-center space-y-3 font-sans transition-opacity duration-700 ease-out ${
+            slot === "intro" ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+        >
+          <p className="text-[9px] sm:text-[10px] leading-[1.8] text-black uppercase tracking-[0.18em] font-bold">
+            New outerwear, shirts, pants &amp; more from our new collection.
+          </p>
+          <p className="text-[9px] sm:text-[10px] leading-[1.8] text-black uppercase tracking-[0.18em] font-bold">
+            Sign up to receive official release details directly to your phone.
+          </p>
+          <p className="text-[9px] sm:text-[10px] leading-[1.8] text-black uppercase tracking-[0.18em] font-bold">
+            Enter your phone number
+          </p>
+        </div>
+        <div
+          aria-hidden={slot !== "waitlist"}
+          className={`[grid-area:1/1] transition-opacity duration-700 ease-out ${
+            slot === "waitlist" ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+        >
+          <WaitlistPanel count={waitlistCount} />
+        </div>
       </div>
       </div>
       </div>
@@ -240,7 +292,7 @@ export default function Home() {
         )}
       </form>}
 
-      <VipSignupForm onPhoneSubmitted={() => setPhoneJoined(true)} />
+      <VipSignupForm key={formKey} onPhoneSubmitted={handlePhoneSubmitted} onSuccess={handleSignupSuccess} />
 
 
     </div>

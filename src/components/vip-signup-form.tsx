@@ -18,9 +18,12 @@ function formatPhone(raw: string): string {
 
 export function VipSignupForm({
   onPhoneSubmitted,
+  onSuccess,
 }: {
   /** Called once the phone number is accepted, e.g. so the page can fade its intro copy. */
   onPhoneSubmitted?: () => void;
+  /** Called when the final success card appears (email saved or skipped). */
+  onSuccess?: () => void;
 } = {}) {
   const [countryCode, setCountryCode] = useState("+1");
   const [showCountryDropdown, setShowCountryDropdown] = useState(false);
@@ -125,6 +128,7 @@ export function VipSignupForm({
         return;
       }
       setStep("success");
+      onSuccess?.();
     } catch {
       setEmailError("Network error — try again.");
       setStep("email");
@@ -133,6 +137,7 @@ export function VipSignupForm({
 
   const handleEmailSkip = () => {
     setStep("success");
+    onSuccess?.();
   };
 
   return (
